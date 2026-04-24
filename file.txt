@@ -1,1 +1,2 @@
-Feature1 change 
+Feature1 change
+Feature2 change
