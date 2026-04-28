@@ -1,0 +1,15 @@
+send message to rpi (bluetooth)
+#commands : on terminal 
+#sudo raspi-config 
+#go to serial port in login shell over serial : no
+#enable serial hardware :yes
+# sudo apt install python3-serial
+
+
+
+
+sudo apt install python3-pip
+
+sudo pip3 install --break-system-packages adafruit-blinka
+
+sudo pip3 install --break-system-packages adafruit-circuitpython-dht

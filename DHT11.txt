@@ -1,0 +1,72 @@
+📘 Theory
+
+The DHT11 sensor is a digital sensor used to measure temperature and relative humidity. It contains a thermistor (for temperature sensing) and a capacitive humidity sensor. The sensor processes data internally and sends it to the Raspberry Pi through a single-wire digital communication protocol, eliminating the need for an Analog-to-Digital Converter (ADC).
+
+The Raspberry Pi reads this data using its GPIO (General Purpose Input Output) pins. The communication is time-sensitive, so a minimum delay of about 1–2 seconds is required between consecutive readings.
+
+The sensor has three main pins:
+
+VCC → Power supply (3.3V)
+DATA → Digital output
+GND → Ground
+
+A pull-up resistor (10kΩ) is connected between VCC and DATA to ensure stable signal transmission.
+
+⚙️ Working Principle
+The DHT11 measures temperature and humidity internally.
+It converts analog signals into digital data.
+Data is transmitted serially via the DATA pin.
+Raspberry Pi receives and processes this data using Python libraries.
+🔑 Important Concepts
+1. GPIO Interface
+
+GPIO pins allow the Raspberry Pi to communicate with external devices like sensors and LEDs.
+
+2. BCM Numbering
+
+In this practical, BCM (Broadcom) numbering is used (e.g., GPIO23), which refers to the internal pin numbering of the processor.
+
+3. Sensor Reading
+Temperature is measured in °C
+Humidity is measured in % (Relative Humidity)
+4. Delay Requirement
+
+DHT11 is a slow sensor → requires minimum 1 second delay between readings to avoid errors.
+
+5. Error Handling
+
+Sensor may give invalid readings (None or runtime errors), so exception handling is used in programs.
+
+6. Data Logging
+
+Sensor data can be stored in a file for analysis and monitoring applications.
+
+7. Automation Concept
+
+Based on sensor values:
+
+LED can be turned ON/OFF
+Warning messages can be generated
+📊 Specifications of DHT11
+Parameter	Value
+Temperature Range	0°C to 50°C
+Humidity Range	20% to 90%
+Accuracy	±2°C, ±5%
+Operating Voltage	3.3V–5V
+Sampling Rate	1 reading/sec
+⚡ Advantages
+Low cost
+Easy to interface
+Digital output (no ADC required)
+❌ Limitations
+Low accuracy
+Slow response time
+Limited range
+🔥 Applications
+Weather monitoring systems
+Smart homes
+IoT-based environmental monitoring
+Agricultural monitoring systems
+🧠 Conclusion (Write in Record)
+
+The DHT11 sensor can be successfully interfaced with Raspberry Pi 5 to measure environmental parameters. Using Python programming, the data can be monitored, stored, and used for automation, making it useful in various IoT-based applications.

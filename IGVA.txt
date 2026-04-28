@@ -1,0 +1,711 @@
+ #Q.1 rogram 1: Basic Temperature and Humidity Reading
+
+import time
+import board
+import adafruit_dht
+
+# Define sensor on GPIO23 (Physical Pin 16)
+sensor = adafruit_dht.DHT11(board.D23, use_pulseio=False)
+
+while True:
+    temperature = sensor.temperature
+    humidity = sensor.humidity
+
+    print("Temperature:", temperature, "C")
+    print("Humidity:", humidity, "%")
+    print("---------------------------")
+
+    time.sleep(2)
+    
+#Q.2 program 2: Continuous Temperature Monitoring
+    
+
+
+import time
+import board
+import adafruit_dht
+
+# Initialize DHT11 sensor on GPIO23 (Physical Pin 16)
+dht = adafruit_dht.DHT11(board.D23, use_pulseio=False)
+
+while True:
+    try:
+        temperature = dht.temperature
+        humidity = dht.humidity
+
+        if temperature is not None and humidity is not None:
+            print("Temperature:", temperature, "°C")
+            print("Humidity:", humidity, "%")
+            print("---------------------------")
+        else:
+            print("Sensor reading failed")
+
+    except RuntimeError as error:
+        # Ignore temporary reading errors
+        print("Reading error:", error.args[0])
+
+    time.sleep(2)
+    
+#Q.3 Problem Statement To design a Python program using DHT11 Temperature and Humidity Sensor and Raspberry Pi 4 Model B that reads temperature values and displays a warning message when the temperature exceeds a predefined threshold.
+import time
+import board
+import adafruit_dht
+
+# Initialize DHT11 sensor on GPIO23 (Physical Pin 16)
+sensor = adafruit_dht.DHT11(board.D23, use_pulseio=False)
+
+# Set temperature threshold
+threshold = 30   # in degree Celsius
+
+while True:
+    try:
+        temperature = sensor.temperature
+        humidity = sensor.humidity
+
+        if temperature is not None and humidity is not None:
+            print("Temperature:", temperature, "°C")
+            print("Humidity:", humidity, "%")
+
+            # Check threshold condition
+            if temperature > threshold:
+                print("WARNING: High Temperature Detected!")
+            else:
+                print("Temperature is Normal")
+
+            print("---------------------------")
+
+        else:
+            print("Failed to read sensor data")
+
+    except RuntimeError as error:
+        print("Reading error:", error.args[0])
+
+    time.sleep(2)
+#Q.4 Program 4: Store Sensor Data in File Statement To interface the DHT11 Temperature and Humidity Sensor with the Raspberry Pi 4 Model B and write a Python program that reads temperature and humidity values and stores them in a text file for future analysis.
+import time
+import board
+import adafruit_dht
+
+# Initialize DHT11 sensor on GPIO23 (Physical Pin 16)
+sensor = adafruit_dht.DHT11(board.D23, use_pulseio=False)
+
+# Open file in append mode
+file = open("temperature_humidity_data.txt", "a")
+
+while True:
+    try:
+        temperature = sensor.temperature
+        humidity = sensor.humidity
+
+        if temperature is not None and humidity is not None:
+            data = "Temperature: {} C  Humidity: {} %\n".format(temperature, humidity)
+
+            print(data)        # Display on terminal
+            file.write(data)   # Store data in file
+            file.flush()       # Save immediately
+
+        else:
+            print("Sensor reading failed")
+
+    except RuntimeError as error:
+        print("Reading error:", error.args[0])
+
+    time.sleep(5)
+#Q.5    Program 5: Temperature Display with LED IndicatorLED turns ON when temperature is high)Problem StatementTo interface the DHT11 Temperature and Humidity Sensor and an LED with the Raspberry Pi 4 Model B and develop a Python program that turns ON the LED when the temperature exceeds a specified limit and turns it OFF otherwise.
+
+
+
+import time
+import board
+import adafruit_dht
+import RPi.GPIO as GPIO
+dhtDevice = adafruit_dht.DHT11(board.D4)
+
+LED = 17
+TEMP_LIMIT = 30
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+GPIO.setup(LED, GPIO.OUT)
+
+print("Temperature Monitoring Started")
+
+try:
+    while True:
+        try:
+            temperature = dhtDevice.temperature
+            humidity = dhtDevice.humidity
+
+            print("Temperature: {:.1f} C    Humidity: {} %".format(temperature, humidity))
+
+            if temperature > TEMP_LIMIT:
+                GPIO.output(LED, GPIO.HIGH)
+                print("LED ON - Temperature exceeded limit")
+            else:
+                GPIO.output(LED, GPIO.LOW)
+                print("LED OFF - Temperature normal")
+
+        except RuntimeError as error:
+            print(error.args[0])
+        time.sleep(2)
+
+except KeyboardInterrupt:
+    print("Program stopped")
+finally:
+    GPIO.cleanup()
+    
+#OR
+    
+
+import time
+import board
+import adafruit_dht
+import digitalio  # Replacing RPi.GPIO
+
+# Setup DHT11
+dht_device = adafruit_dht.DHT11(board.D18)
+
+# Setup LED using DigitalInOut (Modern way)
+led = digitalio.DigitalInOut(board.D17)
+led.direction = digitalio.Direction.OUTPUT
+
+TEMP_LIMIT = 30
+
+print("Temperature Monitoring Started")
+
+try:
+    while True:
+        try:
+            temperature = dht_device.temperature
+            humidity = dht_device.humidity
+
+            if temperature is not None:
+                print(f"Temperature: {temperature:.1f} C    Humidity: {humidity}%")
+
+                if temperature > TEMP_LIMIT:
+                    led.value = True  # LED ON
+                    print("LED ON - Temperature exceeded limit")
+                else:
+                    led.value = False # LED OFF
+                    print("LED OFF - Temperature normal")
+
+        except RuntimeError as error:
+            # DHT sensors are notoriously glitchy; just keep trying
+            print(f"Sensor error: {error.args[0]}")
+            
+        time.sleep(2.0)
+
+except KeyboardInterrupt:
+    print("Program stopped")
+finally:
+    dht_device.exit() # Cleanly close the DHT sensor
+
+
+#6 detect smoke and display result
+import RPi.GPIO as GPIO
+import time
+
+# MQ-2 Digital Output Pin
+gas_pin = 17
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+GPIO.setup(gas_pin, GPIO.IN)
+
+print("MQ-2 Gas Sensor Monitoring Started")
+
+try:
+    while True:
+        gas_state = GPIO.input(gas_pin)
+
+        if gas_state == 0:
+            print("⚠ Smoke / Gas Detected!")
+        else:
+            print("Air is Clean - No Smoke")
+
+        time.sleep(1)
+
+except KeyboardInterrupt:
+    print("Program Stopped")
+
+finally:
+    GPIO.cleanup()
+
+
+#7led on when smoke is detected
+import RPi.GPIO as GPIO
+import time
+
+gas_sensor = 17
+led = 18
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+GPIO.setup(gas_sensor, GPIO.IN)
+GPIO.setup(led, GPIO.OUT)
+
+print("MQ-2 Gas Detection System Started")
+
+try:
+    while True:
+        gas_state = GPIO.input(gas_sensor)
+
+        if gas_state == 0:
+            print("⚠ Smoke / Gas Detected!")
+            GPIO.output(led, GPIO.HIGH)   
+        else:
+            print("Air is Clean")
+            GPIO.output(led, GPIO.LOW)    
+
+        time.sleep(1)
+
+except KeyboardInterrupt:
+    print("Program Stopped")
+finally:
+    GPIO.cleanup()
+
+#8buzzer when smoke is detected
+import RPi.GPIO as GPIO
+import time
+gas_sensor = 17
+buzzer = 18
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+GPIO.setup(gas_sensor, GPIO.IN)
+GPIO.setup(buzzer, GPIO.OUT)
+
+print("MQ-2 Smoke Detection System Started")
+
+try:
+    while True:
+        gas_state = GPIO.input(gas_sensor)
+
+        if gas_state == 0:
+            print("⚠ Smoke / Gas Detected!")
+            GPIO.output(buzzer, GPIO.HIGH)   # Buzzer ON
+
+        else:
+            print("Air is Clean")
+            GPIO.output(buzzer, GPIO.LOW)    # Buzzer OFF
+
+        time.sleep(1)
+
+except KeyboardInterrupt:
+    print("Program Stopped")
+
+finally:
+    GPIO.cleanup()
+
+#9 led+buzzer when smoke detected
+import RPi.GPIO as GPIO
+import time
+
+# GPIO pin configuration
+gas_sensor = 17
+led = 18
+buzzer = 23
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+GPIO.setup(gas_sensor, GPIO.IN)
+GPIO.setup(led, GPIO.OUT)
+GPIO.setup(buzzer, GPIO.OUT)
+
+print("Smoke Detection System Started")
+
+try:
+    while True:
+
+        gas_state = GPIO.input(gas_sensor)
+
+        if gas_state == 0:
+            print("⚠ Smoke / Gas Detected!")
+            GPIO.output(led, GPIO.HIGH)
+            GPIO.output(buzzer, GPIO.HIGH)
+
+        else:
+            print("Air is Clean")
+            GPIO.output(led, GPIO.LOW)
+            GPIO.output(buzzer, GPIO.LOW)
+
+        time.sleep(1)
+
+except KeyboardInterrupt:
+    print("Program Stopped")
+
+finally:
+    GPIO.cleanup()
+
+#10 alarm after specified delay - continuosly detected
+import RPi.GPIO as GPIO
+import time
+gas_sensor = 17
+buzzer = 18
+
+alarm_delay = 5
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+GPIO.setup(gas_sensor, GPIO.IN)
+GPIO.setup(buzzer, GPIO.OUT)
+
+print("Smoke Detection System Started")
+
+try:
+    while True:
+
+        if GPIO.input(gas_sensor) == 0:
+            print("Smoke detected... checking delay")
+            start_time = time.time()
+
+            while GPIO.input(gas_sensor) == 0:
+                elapsed = time.time() - start_time
+
+                if elapsed >= alarm_delay:
+                    print("⚠ Continuous Smoke Detected - Alarm Activated!")
+                    GPIO.output(buzzer, GPIO.HIGH)
+                    break
+
+                time.sleep(0.1)
+
+        else:
+            GPIO.output(buzzer, GPIO.LOW)
+            print("Air is Clean")
+
+        time.sleep(1)
+except KeyboardInterrupt:
+    print("Program Stopped")
+finally:
+    GPIO.cleanup()
+
+# Q11 send message to rpi (bluetooth)
+#commands : on terminal 
+#sudo raspi-config 
+#go to serial port in login shell over serial : no
+#enable serial hardware :yes
+# sudo apt install python3-serial
+import serial
+import time
+ser= serial.Serial('/dev/serial0',9600,timeout=1)
+print("Bluetooth Communocation Started")
+try:
+    while True:
+        if ser.in_waiting>0:
+            data=ser.readline().decode('utf-8').rstrip()
+            print("received:",data)
+        time.sleep(0.5)
+except Keyboardinterrupt:
+        print("Program Stoped")
+        
+finally:
+        ser.close()
+
+# Q12 two way communication (bluetooth)
+#commands : on terminal 
+#sudo raspi-config 
+#go to serial port in login shell over serial : no
+#enable serial hardware :yes
+# sudo apt install python3-serial
+import serial
+import threading
+import time
+import sys
+
+# --- Configuration ---
+# Replace '/dev/serial0' with your specific port if needed (e.g., '/dev/ttyUSB0')
+PORT = '/dev/serial0'
+BAUD_RATE = 9600
+
+try:
+    ser = serial.Serial(PORT, BAUD_RATE, timeout=1)
+    print(f"--- Connected to {PORT} at {BAUD_RATE} baud ---")
+    print("--- Type your message and press ENTER to send ---")
+    print("--- Press Ctrl+C to exit ---\n")
+except Exception as e:
+    print(f"Error opening serial port: {e}")
+    sys.exit()
+
+def receive_from_mobile():
+    """
+    This function runs in the background. 
+    It constantly listens for incoming data from the mobile app.
+    """
+    while True:
+        try:
+            if ser.in_waiting > 0:
+                # Read the line, decode, and remove whitespace
+                raw_data = ser.readline()
+                message = raw_data.decode('utf-8', errors='ignore').strip()
+                
+                if message:
+                    # \r clears the current line so the incoming text doesn't 
+                    # get mixed up with what you are currently typing.
+                    print(f"\r[Mobile]: {message}")
+                    print("[You]: ", end="", flush=True)
+                    
+        except Exception as e:
+            print(f"\nRead Error: {e}")
+            break
+
+# --- Start the Background Thread ---
+# daemon=True means the thread will close automatically when the main program stops
+listener_thread = threading.Thread(target=receive_from_mobile, daemon=True)
+listener_thread.start()
+
+# --- Main Loop (For Sending Data) ---
+try:
+    while True:
+        # Get input from the terminal
+        user_input = input("[You]: ")
+        
+        if user_input:
+            # Send the message + Newline characters (\r\n) 
+            # Most mobile apps need \r\n to recognize the end of a message
+            ser.write((user_input + "\r\n").encode('utf-8'))
+            
+except KeyboardInterrupt:
+    print("\n\nExiting program...")
+
+finally:
+    ser.close()
+    print("Serial port closed.")
+    
+    
+# Q13 mobile device to rpi
+#commands : on terminal 
+#sudo raspi-config 
+#go to serial port in login shell over serial : no
+#enable serial hardware :yes
+# sudo apt install python3-serial
+import serial
+import time
+ser= serial.Serial('/dev/serial0',9600,timeout=1)
+print("Bluetooth Communocation Started")
+try:
+    while True:
+        if ser.in_waiting>0:
+            data=ser.readline().decode('utf-8').rstrip()
+            print("received:",data)
+        time.sleep(0.5)
+except Keyboardinterrupt:
+        print("Program Stoped")
+        
+finally:
+        ser.close()
+
+# Q14 send to rpi and blink led
+#commands : on terminal 
+#sudo raspi-config 
+#go to serial port in login shell over serial : no
+#enable serial hardware :yes
+# sudo apt install python3-serial
+
+# Q15 mobile sends data buzzer will ring and pc sends data led will blink
+#commands : on terminal 
+#sudo raspi-config 
+#go to serial port in login shell over serial : no
+#enable serial hardware :yes
+# sudo apt install python3-serial
+import serial
+import threading
+import time
+from gpiozero import LED, Buzzer
+from gpiozero.pins.rpigpio import RPiGPIOFactory # Optional: Helps with compatibility
+
+# --- Configuration (Using Physical BOARD Pin Numbers) ---
+# To use physical pins in gpiozero, we prefix the pin number with "BOARD"
+LED_PIN = "BOARD11"    # Physical Pin 11
+BUZZER_PIN = "BOARD13" # Physical Pin 13
+
+# Initialize components
+led = LED(LED_PIN)
+buzzer = Buzzer(BUZZER_PIN)
+
+# --- Serial Setup ---
+PORT = '/dev/serial0'
+BAUD = 9600
+
+try:
+    ser = serial.Serial(PORT, BAUD, timeout=1)
+except Exception as e:
+    print(f"Serial Port Error: {e}")
+    exit()
+
+def alert_buzzer():
+    """Briefly sound the buzzer when mobile sends data."""
+    buzzer.on()
+    time.sleep(0.5)
+    buzzer.off()
+
+def blink_led():
+    """Blink the LED when PC sends data."""
+    # Blink 3 times (0.1s on, 0.1s off)
+    led.blink(on_time=0.3, off_time=0.1, n=3, background=True)
+
+def receive_thread():
+    """Background listener for incoming Mobile data."""
+    while True:
+        if ser.in_waiting > 0:
+            try:
+                msg = ser.readline().decode('utf-8', errors='ignore').strip()
+                if msg:
+                    print(f"\r[Mobile]: {msg}")
+                    print("[PC]: ", end="", flush=True)
+                    alert_buzzer()
+            except Exception as e:
+                print(f"\nRead Error: {e}")
+
+# Start the background thread
+threading.Thread(target=receive_thread, daemon=True).start()
+
+print("--- 2-Way System Active (Compatible with Pi 4/5) ---")
+print(f"LED: Physical Pin 11 | Buzzer: Physical Pin 13")
+print("--------------------------------------------------")
+
+try:
+    while True:
+        user_msg = input("[PC]: ")
+        if user_msg:
+            # Trigger LED blink and send data
+            blink_led()
+            ser.write((user_msg + "\r\n").encode('utf-8'))
+
+except KeyboardInterrupt:
+    print("\nShutting down safely...")
+finally:
+    ser.close()
+    led.close()    # Clean up pins
+    buzzer.close()
+# Q16. LED ON for 5 Seconds (Without Loop)
+
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+GPIO.setup(18, GPIO.OUT)
+
+GPIO.output(18, GPIO.HIGH)
+print("LED ON")
+time.sleep(5)
+
+GPIO.output(18, GPIO.LOW)
+print("LED OFF")
+
+GPIO.cleanup()
+
+
+# Q17. Blinking Single LED Using Loop
+
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+GPIO.setup(18, GPIO.OUT)
+
+while True:
+    GPIO.output(18, GPIO.HIGH)
+    print("LED ON")
+    time.sleep(5)
+
+    GPIO.output(18, GPIO.LOW)
+    print("LED OFF")
+    time.sleep(5)
+
+
+# 18. Traffic Light - All LEDs Blink Together
+
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+RED = 17
+YELLOW = 27
+GREEN = 22
+
+GPIO.setup(RED, GPIO.OUT)
+GPIO.setup(YELLOW, GPIO.OUT)
+GPIO.setup(GREEN, GPIO.OUT)
+
+while True:
+    GPIO.output(RED, GPIO.HIGH)
+    GPIO.output(YELLOW, GPIO.HIGH)
+    GPIO.output(GREEN, GPIO.HIGH)
+    print("All LEDs ON")
+    time.sleep(2)
+
+    GPIO.output(RED, GPIO.LOW)
+    GPIO.output(YELLOW, GPIO.LOW)
+    GPIO.output(GREEN, GPIO.LOW)
+    print("All LEDs OFF")
+    time.sleep(2)
+
+
+# Q19. Traffic Light - Sequential Operation
+
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+RED = 17
+YELLOW = 27
+GREEN = 22
+
+GPIO.setup(RED, GPIO.OUT)
+GPIO.setup(YELLOW, GPIO.OUT)
+GPIO.setup(GREEN, GPIO.OUT)
+
+while True:
+    GPIO.output(RED, GPIO.HIGH)
+    print("RED ON")
+    time.sleep(3)
+    GPIO.output(RED, GPIO.LOW)
+
+    GPIO.output(YELLOW, GPIO.HIGH)
+    print("YELLOW ON")
+    time.sleep(2)
+    GPIO.output(YELLOW, GPIO.LOW)
+
+    GPIO.output(GREEN, GPIO.HIGH)
+    print("GREEN ON")
+    time.sleep(3)
+    GPIO.output(GREEN, GPIO.LOW)
+    
+    
+# Q20. LED and Buzzer Blink Together
+
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+LED = 18
+BUZZER = 20
+
+GPIO.setup(LED, GPIO.OUT)
+GPIO.setup(BUZZER, GPIO.OUT)
+
+while True:
+    GPIO.output(LED, GPIO.HIGH)
+    GPIO.output(BUZZER, GPIO.HIGH)
+    print("LED ON, Buzzer ON")
+    time.sleep(1)
+
+    GPIO.output(LED, GPIO.LOW)
+    GPIO.output(BUZZER, GPIO.LOW)
+    print("LED OFF, Buzzer OFF")
+    time.sleep(1)
